@@ -1,31 +1,38 @@
 name: Build notes site
+
 on:
   push:
     branches: [main]
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - run: pip install nbconvert
+
       - name: Convert notebooks to HTML
         run: |
-          mkdir site
-          find . -name "*.ipynb" -not -path "./site/*" -not -path "*/.ipynb_checkpoints/*" | while read f; do
+          mkdir -p site
+          find . -name "*.ipynb" -not -path "./site/*" -not -path "*/.ipynb_checkpoints/*" -print0 | while IFS= read -r -d '' f; do
             mkdir -p "site/$(dirname "$f")"
             jupyter nbconvert --to html "$f" --output-dir "site/$(dirname "$f")"
           done
           echo "<h1>My Notes</h1>" > site/index.html
-          find site -name "*.html" ! -name "index.html" | sort | sed 's|site/||' | while read p; do
+          find site -name "*.html" ! -name "index.html" | sort | sed 's|^site/||' | while IFS= read -r p; do
             echo "<p><a href=\"$p\">$p</a></p>" >> site/index.html
           done
+
       - name: Make code cells scroll sideways on phones
         run: |
           python - <<'EOF'
@@ -40,9 +47,11 @@ jobs:
                   continue
               p.write_text(p.read_text(encoding="utf-8").replace("</head>", css, 1), encoding="utf-8")
           EOF
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
