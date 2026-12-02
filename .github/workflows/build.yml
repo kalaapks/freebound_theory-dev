@@ -54,7 +54,7 @@ jobs:
           }
           .jp-RenderedHTMLCommon {
             font-size: 16.5px !important;
-            font-weight: 450;
+            font-weight: 500;
             line-height: 1.65;
             -webkit-font-smoothing: antialiased;
           }
