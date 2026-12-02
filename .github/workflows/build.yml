@@ -37,14 +37,34 @@ jobs:
             echo "<p><a href=\"$p\">$p</a></p>" >> site/index.html
           done
 
-      - name: Make code cells scroll sideways on phones
+      - name: Style notes and make code cells scroll sideways on phones
         run: |
           python - <<'EOF'
           import pathlib
           css = """<style>
+          /* Mobile horizontal scroll for code & outputs */
           .jp-InputArea{display:flex !important}
           .jp-InputArea-editor{display:block !important;flex:1 1 0;min-width:0;overflow-x:auto !important;-webkit-overflow-scrolling:touch}
           .jp-OutputArea-output pre,.jp-RenderedText pre{overflow-x:auto}
+
+          /* Slightly larger and crisper prose + math */
+          :root {
+            --jp-content-font-size1: 16px;
+            --jp-code-font-size: 14px;
+          }
+          .jp-RenderedHTMLCommon {
+            font-size: 16.5px !important;
+            font-weight: 450;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+          }
+          .jp-RenderedHTMLCommon strong,
+          .jp-RenderedHTMLCommon b {
+            font-weight: 700;
+          }
+          mjx-container {
+            font-size: 106% !important;
+          }
           </style></head>"""
           for p in pathlib.Path("site").rglob("*.html"):
               if p.name == "index.html":
